@@ -1,0 +1,16 @@
+node_modules
+.turbo
+.next
+dist
+build
+.DS_Store
+.env*
+coverage
+ios/build
+android/app/build
+*.log
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+

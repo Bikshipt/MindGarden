@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PATIENT
+  CLINICIAN
+  ADMIN
+}
+
+model User {
+  id             String        @id @default(cuid())
+  email          String        @unique
+  passwordHash   String
+  role           UserRole
+  profile        Profile?
+  patientData    PatientData?
+  clinicianData  ClinicianData?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Profile {
+  id        String  @id @default(cuid())
+  userId    String  @unique
+  user      User    @relation(fields: [userId], references: [id])
+  firstName String?
+  lastName  String?
+}
+
+model ClinicianData {
+  id       String @id @default(cuid())
+  userId   String @unique
+  user     User   @relation(fields: [userId], references: [id])
+  specialty String?
+}
+
+model PatientData {
+  id              String            @id @default(cuid())
+  userId          String            @unique
+  user            User              @relation(fields: [userId], references: [id])
+  diagnosis       String?
+  medicationPlans MedicationPlan[]
+  voiceSamples    VoiceSample[]
+  motionSessions  MotionSession[]
+  cognitiveScores CognitiveScore[]
+  gardenState     GardenState?
+  dailyStreaks    Int               @default(0)
+  totalPoints     Int               @default(0)
+}
+
+model VoiceSample {
+  id            String      @id @default(cuid())
+  patientId     String
+  patient       PatientData @relation(fields: [patientId], references: [id])
+  audioUrl      String
+  duration      Float
+  pitch         Float?
+  jitter        Float?
+  shimmer       Float?
+  hnr           Float?
+  emotionalTone String?
+  riskScore     Float?
+  timestamp     DateTime    @default(now())
+
+  @@index([patientId, timestamp])
+}
+
+model MotionSession {
+  id             String      @id @default(cuid())
+  patientId      String
+  patient        PatientData @relation(fields: [patientId], references: [id])
+  exerciseType   String
+  duration       Int
+  repetitions    Int
+  accuracy       Float
+  rangeOfMotion  Json
+  smoothness     Float?
+  tremorDetected Boolean     @default(false)
+  videoUrl       String?
+  timestamp      DateTime    @default(now())
+}
+
+model MedicationPlan {
+  id               String               @id @default(cuid())
+  patientId        String
+  patient          PatientData          @relation(fields: [patientId], references: [id])
+  medicationName   String
+  dosage           String
+  frequency        String
+  adherenceRecords MedicationAdherence[]
+}
+
+model MedicationAdherence {
+  id              String          @id @default(cuid())
+  planId          String
+  plan            MedicationPlan  @relation(fields: [planId], references: [id])
+  takenAt         DateTime
+  verified        Boolean         @default(false)
+  batchNumber     String?
+  qrCode          String?
+  symptomFeedback String?
+}
+
+model GardenState {
+  id            String      @id @default(cuid())
+  patientId     String      @unique
+  patient       PatientData @relation(fields: [patientId], references: [id])
+  waterLevel    Int         @default(0)
+  sunlightLevel Int         @default(0)
+  nutrientLevel Int         @default(0)
+  plants        Json
+  achievements  Json
+  lastUpdated   DateTime    @updatedAt
+}
+
+model CognitiveScore {
+  id        String      @id @default(cuid())
+  patientId String
+  patient   PatientData @relation(fields: [patientId], references: [id])
+  testType  String
+  score     Float
+  takenAt   DateTime    @default(now())
+}
+
+// TimescaleDB hypertables can be created via SQL migration scripts
+// CREATE EXTENSION IF NOT EXISTS timescaledb;
+// SELECT create_hypertable('VoiceSample', 'timestamp');
+// SELECT create_hypertable('MotionSession', 'timestamp');
+

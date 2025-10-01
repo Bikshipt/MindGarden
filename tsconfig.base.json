@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": ["ES2020", "DOM"],
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@mindgarden/ui/*": ["packages/ui/src/*"],
+      "@mindgarden/types/*": ["packages/types/src/*"],
+      "@mindgarden/gamification/*": ["packages/gamification/src/*"],
+      "@mindgarden/realtime/*": ["packages/realtime/src/*"],
+      "@mindgarden/ai-models/*": ["packages/ai-models/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "build"]
+}
+
